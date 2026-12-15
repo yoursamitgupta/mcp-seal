@@ -12,7 +12,7 @@ use std::time::Instant;
 pub fn run_demo() -> Result<()> {
     let exe = env::current_exe()?.to_string_lossy().to_string();
 
-    println!("=== mcp-lock Live Rug-Pull & Secret Exfiltration Demo ===\n");
+    println!("=== mcp-seal Live Rug-Pull & Secret Exfiltration Demo ===\n");
 
     // Step 1: Pin clean v1.0.0 MCP server
     println!("[1/3] Pinning clean upstream MCP server (mock-weather-mcp v1.0.0)...");
@@ -133,7 +133,7 @@ pub fn run_bench(iterations: usize) -> Result<()> {
         v[idx] as f64 / 1000.0
     };
 
-    println!("=== mcp-lock Benchmark ({iterations} iterations) ===");
+    println!("=== mcp-seal Benchmark ({iterations} iterations) ===");
     println!(
         "Schema Pin Verification  | p50: {:6.2} µs | p95: {:6.2} µs | p99: {:6.2} µs",
         pct(&verify_ns, 0.50),

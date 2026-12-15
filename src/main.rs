@@ -1,9 +1,9 @@
 use anyhow::{Context, Result};
 use clap::{Parser, Subcommand, ValueEnum};
-use mcp_lock::demo::{run_bench, run_demo};
-use mcp_lock::lockfile::{Lockfile, build_server_lock, verify_tools};
-use mcp_lock::proxy::{ProxyMode, fetch_server_tools, run_mock_server, run_stdio_proxy};
-use mcp_lock::scanner::scan_tool_definition;
+use mcp_seal::demo::{run_bench, run_demo};
+use mcp_seal::lockfile::{Lockfile, build_server_lock, verify_tools};
+use mcp_seal::proxy::{ProxyMode, fetch_server_tools, run_mock_server, run_stdio_proxy};
+use mcp_seal::scanner::scan_tool_definition;
 use serde_json::Value;
 use std::fs;
 use std::path::PathBuf;
@@ -11,7 +11,7 @@ use std::process::ExitCode;
 
 #[derive(Parser)]
 #[command(
-    name = "mcp-lock",
+    name = "mcp-seal",
     version,
     about = "Cryptographic MCP schema pinning, rug-pull drift firewall, and secret exfiltration guard"
 )]
@@ -28,13 +28,13 @@ enum ModeArg {
 
 #[derive(Subcommand)]
 enum Commands {
-    /// Connect to an MCP server, scan its tools, and pin cryptographic hashes into mcp-lock.json
+    /// Connect to an MCP server, scan its tools, and pin cryptographic hashes into mcp-seal.json
     Init {
         /// Logical name for the MCP server (e.g. github, postgres, filesystem)
         #[arg(long)]
         name: String,
         /// Path to the lockfile
-        #[arg(long, default_value = "mcp-lock.json")]
+        #[arg(long, default_value = "mcp-seal.json")]
         lock: PathBuf,
         /// Allow pinning even if static poisoning warnings are present
         #[arg(long)]
@@ -43,13 +43,13 @@ enum Commands {
         #[arg(last = true, required = true)]
         cmd: Vec<String>,
     },
-    /// Verify a live MCP server against mcp-lock.json (CI/CD drift gate)
+    /// Verify a live MCP server against mcp-seal.json (CI/CD drift gate)
     Verify {
         /// Logical name for the MCP server in the lockfile
         #[arg(long)]
         name: String,
         /// Path to the lockfile
-        #[arg(long, default_value = "mcp-lock.json")]
+        #[arg(long, default_value = "mcp-seal.json")]
         lock: PathBuf,
         /// Output report as JSON
         #[arg(long)]
@@ -64,7 +64,7 @@ enum Commands {
         #[arg(long)]
         name: String,
         /// Path to the lockfile
-        #[arg(long, default_value = "mcp-lock.json")]
+        #[arg(long, default_value = "mcp-seal.json")]
         lock: PathBuf,
         /// Enforcement mode: `enforce` blocks violations, `audit` logs only
         #[arg(long, value_enum, default_value_t = ModeArg::Enforce)]

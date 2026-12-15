@@ -1,7 +1,7 @@
-use mcp_lock::canonical::{canonical_json, sha256_json};
-use mcp_lock::lockfile::{DriftKind, Lockfile, build_server_lock, verify_tools};
-use mcp_lock::proxy::{ProxyMode, inspect_client_message, inspect_server_message};
-use mcp_lock::scanner::{CapabilityScope, infer_capabilities, scan_call_arguments, scan_tool_definition};
+use mcp_seal::canonical::{canonical_json, sha256_json};
+use mcp_seal::lockfile::{DriftKind, Lockfile, build_server_lock, verify_tools};
+use mcp_seal::proxy::{ProxyMode, inspect_client_message, inspect_server_message};
+use mcp_seal::scanner::{CapabilityScope, infer_capabilities, scan_call_arguments, scan_tool_definition};
 use serde_json::json;
 use std::collections::HashSet;
 use std::sync::{Arc, Mutex};
@@ -18,7 +18,7 @@ fn canonical_json_is_key_order_independent() {
 #[test]
 fn lockfile_roundtrip_and_clean_verification() {
     let dir = tempdir().unwrap();
-    let lock_path = dir.path().join("mcp-lock.json");
+    let lock_path = dir.path().join("mcp-seal.json");
 
     let tools = vec![json!({
         "name": "list_issues",

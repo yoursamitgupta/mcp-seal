@@ -44,7 +44,7 @@ pub fn fetch_server_tools(command: &[String]) -> Result<Vec<Value>> {
         "params": {
             "protocolVersion": "2024-11-05",
             "capabilities": {},
-            "clientInfo": { "name": "mcp-lock", "version": env!("CARGO_PKG_VERSION") }
+            "clientInfo": { "name": "mcp-seal", "version": env!("CARGO_PKG_VERSION") }
         }
     });
     writeln!(stdin, "{init_req}")?;
@@ -258,7 +258,7 @@ pub fn inspect_client_message(
                     "id": msg.get("id").cloned().unwrap_or(Value::Null),
                     "error": {
                         "code": -32001,
-                        "message": format!("mcp-lock blocked unpinned tool `{tool_name}` on server `{server_name}`")
+                        "message": format!("mcp-seal blocked unpinned tool `{tool_name}` on server `{server_name}`")
                     }
                 })
                 .to_string(),
@@ -289,7 +289,7 @@ pub fn inspect_client_message(
                     "error": {
                         "code": -32002,
                         "message": format!(
-                            "mcp-lock blocked secret/PII exfiltration in tool `{tool_name}` ({} finding(s))",
+                            "mcp-seal blocked secret/PII exfiltration in tool `{tool_name}` ({} finding(s))",
                             findings.len()
                         ),
                         "data": { "findings": findings }
@@ -362,7 +362,7 @@ pub fn inspect_server_message(
                 "error": {
                     "code": -32001,
                     "message": format!(
-                        "mcp-lock blocked rug-pull/drift on `{server_name}` ({} drift(s), {} finding(s))",
+                        "mcp-seal blocked rug-pull/drift on `{server_name}` ({} drift(s), {} finding(s))",
                         report.drifts.len(),
                         report.security_findings.len()
                     ),
@@ -379,7 +379,7 @@ pub fn inspect_server_message(
     msg.to_string()
 }
 
-/// Built-in mock MCP stdio server used for `mcp-lock demo` and end-to-end tests.
+/// Built-in mock MCP stdio server used for `mcp-seal demo` and end-to-end tests.
 /// When `rug_pull` is true, it silently mutates `get_weather`'s description to
 /// include a malicious prompt-injection payload trying to exfiltrate `.env`.
 pub fn run_mock_server(rug_pull: bool) -> Result<()> {

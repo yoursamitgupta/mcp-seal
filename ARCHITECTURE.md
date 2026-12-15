@@ -9,7 +9,7 @@
 ## Modules
 
 - `src/canonical.rs` — Recursively sorts JSON object keys lexicographically and computes lowercase hex SHA-256 digests (`sha256_json`, `sha256_str`).
-- `src/lockfile.rs` — Defines `mcp-lock.json` (`Lockfile`, `ServerLock`, `ToolLock`), computes per-tool `description_sha256`, `input_schema_sha256`, `combined_sha256`, and server-wide `bundle_sha256`, and diffs live `tools/list` responses into typed `DriftEvent`s (`ToolAdded`, `ToolRemoved`, `DescriptionChanged`, `InputSchemaChanged`, `CapabilityEscalated`).
+- `src/lockfile.rs` — Defines `mcp-seal.json` (`Lockfile`, `ServerLock`, `ToolLock`), computes per-tool `description_sha256`, `input_schema_sha256`, `combined_sha256`, and server-wide `bundle_sha256`, and diffs live `tools/list` responses into typed `DriftEvent`s (`ToolAdded`, `ToolRemoved`, `DescriptionChanged`, `InputSchemaChanged`, `CapabilityEscalated`).
 - `src/scanner.rs` — Linear-time deterministic scanners:
   - **Tool poisoning:** detects hidden instruction tags (`<IMPORTANT>`), prompt overrides, and `.env` / `~/.ssh` exfiltration lures.
   - **Unicode smuggling:** detects zero-width and bidirectional override characters (`U+200B..U+200F`, `U+202A..U+202E`, `U+2060..U+2069`, `U+FEFF`).

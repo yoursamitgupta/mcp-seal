@@ -1,4 +1,4 @@
-//! Cryptographic MCP lockfile (`mcp-lock.json`) generation and drift verification.
+//! Cryptographic MCP lockfile (`mcp-seal.json`) generation and drift verification.
 
 use crate::canonical::{sha256_json, sha256_str};
 use crate::scanner::{CapabilityScope, Finding, infer_capabilities, scan_tool_definition};

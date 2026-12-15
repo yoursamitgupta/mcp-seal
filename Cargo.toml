@@ -1,10 +1,10 @@
 [package]
-name = "mcp-lock"
+name = "mcp-seal"
 version = "0.1.0"
 edition = "2024"
 description = "Cryptographic MCP schema pinning, rug-pull drift firewall, and secret exfiltration guard"
 license = "Apache-2.0"
-repository = "https://github.com/example/mcp-lock"
+repository = "https://github.com/example/mcp-seal"
 keywords = ["mcp", "security", "firewall", "ai-agents", "lockfile"]
 categories = ["command-line-utilities", "development-tools"]
 

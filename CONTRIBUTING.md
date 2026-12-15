@@ -1,12 +1,12 @@
-# Contributing to `mcp-lock`
+# Contributing to `mcp-seal`
 
 We welcome bug reports, new detection rules, ecosystem wrappers, and documentation improvements.
 
 ## Development Setup
 
 ```bash
-git clone https://github.com/example/mcp-lock.git
-cd mcp-lock
+git clone https://github.com/example/mcp-seal.git
+cd mcp-seal
 cargo test
 cargo clippy --all-targets
 ```
