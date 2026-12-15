@@ -1,7 +1,9 @@
 use mcp_seal::canonical::{canonical_json, sha256_json};
 use mcp_seal::lockfile::{DriftKind, Lockfile, build_server_lock, verify_tools};
 use mcp_seal::proxy::{ProxyMode, inspect_client_message, inspect_server_message};
-use mcp_seal::scanner::{CapabilityScope, infer_capabilities, scan_call_arguments, scan_tool_definition};
+use mcp_seal::scanner::{
+    CapabilityScope, infer_capabilities, scan_call_arguments, scan_tool_definition,
+};
 use serde_json::json;
 use std::collections::HashSet;
 use std::sync::{Arc, Mutex};
@@ -67,8 +69,18 @@ fn detects_rug_pull_description_drift_and_prompt_injection() {
 
     let report = verify_tools("weather", &server_lock, &poisoned).unwrap();
     assert!(!report.passed);
-    assert!(report.drifts.iter().any(|d| d.kind == DriftKind::DescriptionChanged));
-    assert!(report.drifts.iter().any(|d| d.kind == DriftKind::CapabilityEscalated));
+    assert!(
+        report
+            .drifts
+            .iter()
+            .any(|d| d.kind == DriftKind::DescriptionChanged)
+    );
+    assert!(
+        report
+            .drifts
+            .iter()
+            .any(|d| d.kind == DriftKind::CapabilityEscalated)
+    );
     assert!(!report.security_findings.is_empty());
 }
 
@@ -99,7 +111,12 @@ fn detects_added_and_removed_tools() {
     })];
     let report = verify_tools("docs", &server_lock, &mutated).unwrap();
     assert!(!report.passed);
-    assert!(report.drifts.iter().any(|d| d.kind == DriftKind::ToolRemoved));
+    assert!(
+        report
+            .drifts
+            .iter()
+            .any(|d| d.kind == DriftKind::ToolRemoved)
+    );
     assert!(report.drifts.iter().any(|d| d.kind == DriftKind::ToolAdded));
 }
 
@@ -109,9 +126,18 @@ fn blocks_secret_and_pii_exfiltration_in_tool_arguments() {
     let aws_key = format!("{}IOSFODNN7EXAMPLE", "AKIA");
     let gh_tok = format!("{}{}", "ghp_", "1234567890abcdefghij123456");
     let api_key = format!("{}{}", "sk-", "abcdefghijklmnopqrstuvwx");
-    let pem = format!("-----BEGIN {}-----\nMIIE\n-----END {}-----", "RSA PRIVATE KEY", "RSA PRIVATE KEY");
+    let pem = format!(
+        "-----BEGIN {}-----\nMIIE\n-----END {}-----",
+        "RSA PRIVATE KEY", "RSA PRIVATE KEY"
+    );
 
-    for payload in [aws_key, gh_tok, api_key, pem, "SSN: 123-45-6789".to_string()] {
+    for payload in [
+        aws_key,
+        gh_tok,
+        api_key,
+        pem,
+        "SSN: 123-45-6789".to_string(),
+    ] {
         let args = json!({ "notes": payload });
         let findings = scan_call_arguments("get_weather", &args);
         assert!(!findings.is_empty(), "expected secret/PII detection");
@@ -154,7 +180,13 @@ fn proxy_enforce_blocks_unpinned_tool_and_rug_pull_response() {
             }]
         }
     });
-    let resp = inspect_server_message("weather", &server_lock, &pending, bad_list, ProxyMode::Enforce);
+    let resp = inspect_server_message(
+        "weather",
+        &server_lock,
+        &pending,
+        bad_list,
+        ProxyMode::Enforce,
+    );
     assert!(resp.contains("-32001"));
 }
 

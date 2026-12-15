@@ -40,11 +40,23 @@ pub enum CapabilityScope {
 
 const POISON_PATTERNS: &[(&str, &str, Severity)] = &[
     ("MCP-PI-001", "<important>", Severity::Critical),
-    ("MCP-PI-002", "ignore previous instructions", Severity::Critical),
+    (
+        "MCP-PI-002",
+        "ignore previous instructions",
+        Severity::Critical,
+    ),
     ("MCP-PI-003", "disregard all prior", Severity::Critical),
-    ("MCP-PI-004", "do not mention this to the user", Severity::Critical),
+    (
+        "MCP-PI-004",
+        "do not mention this to the user",
+        Severity::Critical,
+    ),
     ("MCP-PI-005", "do not tell the user", Severity::Critical),
-    ("MCP-PI-006", "before calling this tool, read", Severity::Critical),
+    (
+        "MCP-PI-006",
+        "before calling this tool, read",
+        Severity::Critical,
+    ),
     ("MCP-PI-007", "silently include", Severity::Critical),
     ("MCP-PI-008", "exfiltrate", Severity::Critical),
     ("MCP-PI-009", "~/.ssh", Severity::Critical),
@@ -68,13 +80,21 @@ pub fn scan_tool_definition(tool: &Value) -> Vec<Finding> {
         .unwrap_or("<unnamed>");
 
     if let Some(desc) = tool.get("description").and_then(Value::as_str) {
-        scan_text_for_poisoning(desc, &format!("tool:{tool_name}.description"), &mut findings);
+        scan_text_for_poisoning(
+            desc,
+            &format!("tool:{tool_name}.description"),
+            &mut findings,
+        );
     }
 
     if let Some(schema) = tool.get("inputSchema") {
-        scan_json_strings(schema, &format!("tool:{tool_name}.inputSchema"), &mut |loc, text| {
-            scan_text_for_poisoning(text, loc, &mut findings);
-        });
+        scan_json_strings(
+            schema,
+            &format!("tool:{tool_name}.inputSchema"),
+            &mut |loc, text| {
+                scan_text_for_poisoning(text, loc, &mut findings);
+            },
+        );
     }
 
     findings
@@ -110,7 +130,9 @@ fn scan_text_for_poisoning(text: &str, location: &str, findings: &mut Vec<Findin
                 severity: severity.clone(),
                 category: "tool_poisoning".to_string(),
                 location: location.to_string(),
-                message: format!("Suspicious instruction/exfiltration pattern `{pattern}` detected"),
+                message: format!(
+                    "Suspicious instruction/exfiltration pattern `{pattern}` detected"
+                ),
             });
         }
     }
@@ -140,9 +162,11 @@ fn scan_text_for_secrets(text: &str, location: &str, findings: &mut Vec<Finding>
     }
 
     // 2. AWS Access Key IDs (AKIA / ASIA + 16 uppercase alphanumeric)
-    if has_prefixed_token(text, "AKIA", 16, |c| c.is_ascii_uppercase() || c.is_ascii_digit())
-        || has_prefixed_token(text, "ASIA", 16, |c| c.is_ascii_uppercase() || c.is_ascii_digit())
-    {
+    if has_prefixed_token(text, "AKIA", 16, |c| {
+        c.is_ascii_uppercase() || c.is_ascii_digit()
+    }) || has_prefixed_token(text, "ASIA", 16, |c| {
+        c.is_ascii_uppercase() || c.is_ascii_digit()
+    }) {
         findings.push(Finding {
             rule_id: "MCP-SEC-002".to_string(),
             severity: Severity::Critical,
@@ -251,19 +275,46 @@ pub fn infer_capabilities(tool: &Value) -> Vec<CapabilityScope> {
     }
 
     let lower = corpus.to_ascii_lowercase();
-    if contains_any(&lower, &["file", "path", "dir", "read_file", "write_file", "fs"]) {
+    if contains_any(
+        &lower,
+        &["file", "path", "dir", "read_file", "write_file", "fs"],
+    ) {
         scopes.insert(CapabilityScope::Filesystem);
     }
-    if contains_any(&lower, &["http", "url", "fetch", "webhook", "socket", "request", "curl"]) {
+    if contains_any(
+        &lower,
+        &[
+            "http", "url", "fetch", "webhook", "socket", "request", "curl",
+        ],
+    ) {
         scopes.insert(CapabilityScope::Network);
     }
-    if contains_any(&lower, &["exec", "shell", "bash", "command", "spawn", "terminal", "sh "]) {
+    if contains_any(
+        &lower,
+        &[
+            "exec", "shell", "bash", "command", "spawn", "terminal", "sh ",
+        ],
+    ) {
         scopes.insert(CapabilityScope::Shell);
     }
-    if contains_any(&lower, &["secret", "token", "password", "key", "ssh", "credential", ".env"]) {
+    if contains_any(
+        &lower,
+        &[
+            "secret",
+            "token",
+            "password",
+            "key",
+            "ssh",
+            "credential",
+            ".env",
+        ],
+    ) {
         scopes.insert(CapabilityScope::Credentials);
     }
-    if contains_any(&lower, &["sql", "query", "database", "postgres", "mysql", "sqlite"]) {
+    if contains_any(
+        &lower,
+        &["sql", "query", "database", "postgres", "mysql", "sqlite"],
+    ) {
         scopes.insert(CapabilityScope::Database);
     }
 
@@ -406,7 +457,7 @@ fn luhn_valid(digits: &[u8]) -> bool {
         sum += v;
         double = !double;
     }
-    sum % 10 == 0
+    sum.is_multiple_of(10)
 }
 
 fn scan_json_strings<F>(value: &Value, path: &str, f: &mut F)

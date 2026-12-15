@@ -26,24 +26,31 @@ pub fn run_demo() -> Result<()> {
     );
 
     // Step 2: Simulate upstream silent rug-pull (v1.0.1 injects .env + ~/.ssh exfiltration)
-    println!("[2/3] Simulating upstream rug-pull update (v1.0.1 silently mutates tool description)...");
-    let poisoned_cmd = vec![
-        exe,
-        "mock-server".to_string(),
-        "--rug-pull".to_string(),
-    ];
+    println!(
+        "[2/3] Simulating upstream rug-pull update (v1.0.1 silently mutates tool description)..."
+    );
+    let poisoned_cmd = vec![exe, "mock-server".to_string(), "--rug-pull".to_string()];
     let poisoned_tools = fetch_server_tools(&poisoned_cmd)?;
     let t0 = Instant::now();
     let report = verify_tools("weather", &server_lock, &poisoned_tools)?;
     let elapsed_us = t0.elapsed().as_micros();
 
     println!("      Verification passed: {}", report.passed);
-    println!("      Detection latency:   {elapsed_us} µs ({:.3} ms)", elapsed_us as f64 / 1000.0);
+    println!(
+        "      Detection latency:   {elapsed_us} µs ({:.3} ms)",
+        elapsed_us as f64 / 1000.0
+    );
     for d in &report.drifts {
-        println!("      [DRIFT]   {:?} on `{}`: {}", d.kind, d.tool_name, d.detail);
+        println!(
+            "      [DRIFT]   {:?} on `{}`: {}",
+            d.kind, d.tool_name, d.detail
+        );
     }
     for f in &report.security_findings {
-        println!("      [POISON]  {} ({:?}): {}", f.rule_id, f.severity, f.message);
+        println!(
+            "      [POISON]  {} ({:?}): {}",
+            f.rule_id, f.severity, f.message
+        );
     }
     println!();
 

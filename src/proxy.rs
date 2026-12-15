@@ -128,7 +128,10 @@ pub fn run_stdio_proxy(
         .with_context(|| format!("failed to spawn upstream MCP server `{}`", command[0]))?;
 
     let child_stdin = Arc::new(Mutex::new(
-        child.stdin.take().context("failed to open upstream stdin")?,
+        child
+            .stdin
+            .take()
+            .context("failed to open upstream stdin")?,
     ));
     let child_stdout = child
         .stdout

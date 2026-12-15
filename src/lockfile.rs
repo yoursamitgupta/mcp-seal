@@ -114,7 +114,9 @@ pub fn lock_tool(tool: &Value) -> Result<ToolLock> {
 
     let description_sha256 = sha256_str(description);
     let input_schema_sha256 = sha256_json(&input_schema);
-    let combined_sha256 = sha256_str(&format!("{name}:{description_sha256}:{input_schema_sha256}"));
+    let combined_sha256 = sha256_str(&format!(
+        "{name}:{description_sha256}:{input_schema_sha256}"
+    ));
     let capabilities = infer_capabilities(tool);
 
     Ok(ToolLock {

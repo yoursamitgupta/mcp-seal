@@ -128,7 +128,10 @@ fn run() -> Result<ExitCode> {
                     findings.len()
                 );
                 for f in &findings {
-                    eprintln!("  - [{}] {:?} {}: {}", f.rule_id, f.severity, f.location, f.message);
+                    eprintln!(
+                        "  - [{}] {:?} {}: {}",
+                        f.rule_id, f.severity, f.location, f.message
+                    );
                 }
                 return Ok(ExitCode::from(2));
             }
@@ -180,7 +183,10 @@ fn run() -> Result<ExitCode> {
                     eprintln!("  [DRIFT]   {:?} `{}`: {}", d.kind, d.tool_name, d.detail);
                 }
                 for f in &report.security_findings {
-                    eprintln!("  [POISON]  {} ({:?}) {}: {}", f.rule_id, f.severity, f.location, f.message);
+                    eprintln!(
+                        "  [POISON]  {} ({:?}) {}: {}",
+                        f.rule_id, f.severity, f.location, f.message
+                    );
                 }
             }
 
@@ -209,7 +215,10 @@ fn run() -> Result<ExitCode> {
             run_stdio_proxy(&name, expected, &cmd, proxy_mode)?;
             Ok(ExitCode::SUCCESS)
         }
-        Commands::Scan { file, json: as_json } => {
+        Commands::Scan {
+            file,
+            json: as_json,
+        } => {
             let raw = fs::read_to_string(&file)
                 .with_context(|| format!("failed to read {}", file.display()))?;
             let parsed: Value = serde_json::from_str(&raw)?;
@@ -242,7 +251,10 @@ fn run() -> Result<ExitCode> {
                     findings.len()
                 );
                 for f in &findings {
-                    eprintln!("  [{}] {:?} {}: {}", f.rule_id, f.severity, f.location, f.message);
+                    eprintln!(
+                        "  [{}] {:?} {}: {}",
+                        f.rule_id, f.severity, f.location, f.message
+                    );
                 }
             }
 
