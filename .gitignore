@@ -1,0 +1,9 @@
+/target
+**/*.rs.bk
+.env
+.env.*
+!.env.example
+*.local.yaml
+*.db
+*.sqlite3
+.DS_Store
